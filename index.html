@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y Combinator Startup Trends (2005–2026) — Interactive Analysis</title>
+  <script src="./assets/chart.umd.min.js"></script>
+  <script src="./assets/yc_data.js"></script>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-2: #f2f0eb;
+      --border: #e5e1d8;
+      --text: #16181d;
+      --text-muted: #5a606d;
+      --text-faint: #848b99;
+      --accent: #ff6600;
+      --accent-soft: rgba(255, 102, 0, 0.11);
+      --good: #0f9d58;
+      --bad: #d93025;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 20px rgba(16, 24, 40, 0.04);
+      --radius: 14px;
+      --grid-line: rgba(22, 24, 29, 0.07);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e1116;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #2c3543;
+      --text: #eef1f6;
+      --text-muted: #9aa4b2;
+      --text-faint: #737e8f;
+      --accent: #ff7a1f;
+      --accent-soft: rgba(255, 122, 31, 0.15);
+      --good: #34d399;
+      --bad: #f87171;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --grid-line: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .yc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      flex-wrap: wrap;
+    }
+    .nav-links a { color: var(--text-muted); transition: color 0.15s; }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 28px 32px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(255, 102, 0, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 850;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 820px;
+      color: var(--text-muted);
+      font-size: 15.5px;
+    }
+    .meta-strip {
+      margin-top: 16px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-faint);
+      font-family: var(--font-mono);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kpi-val {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-family: var(--font-mono);
+      margin: 6px 0 4px;
+    }
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .delta-up { color: var(--good); font-weight: 700; }
+    .delta-down { color: var(--bad); font-weight: 700; }
+
+    /* Insight Cards */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .insight-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    .insight-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Sections & Cards */
+    section {
+      margin-bottom: 34px;
+      scroll-margin-top: 72px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .two-col-wide {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .two-col, .two-col-wide { grid-template-columns: 1fr; }
+    }
+
+    /* Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .control-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-faint);
+      margin-right: 2px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .cat-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--pill-color, var(--accent));
+      box-shadow: 0 0 0 1px var(--pill-color, var(--accent)) inset;
+    }
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .preset-btn {
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    select, input[type="text"], input[type="search"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 410px;
+    }
+    .chart-box-sm {
+      position: relative;
+      width: 100%;
+      height: 330px;
+    }
+    .chart-box-tall {
+      position: relative;
+      width: 100%;
+      height: 380px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    tr:hover td {
+      background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    }
+
+    /* Heatmap */
+    .heatmap-table th, .heatmap-table td {
+      text-align: center;
+      padding: 8px 6px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+    .heatmap-table th.row-head {
+      text-align: left;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+      white-space: nowrap;
+      padding-left: 10px;
+      background: var(--surface);
+    }
+    .heatmap-cell {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      border-radius: 3px;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      margin: 1px 3px 1px 0;
+      white-space: nowrap;
+    }
+    .badge-primary {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
+    }
+    .badge-status-Active { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+    .badge-status-Acquired { color: #2563eb; border-color: rgba(37,99,235,0.35); }
+    .badge-status-Public { color: #7c3aed; border-color: rgba(124,58,237,0.35); }
+    .badge-status-Inactive { color: var(--text-faint); }
+
+    /* Bar visual inside table */
+    .mini-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 60px;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Explorer */
+    .explorer-filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 960px) {
+      .explorer-filters { grid-template-columns: 1fr 1fr; }
+    }
+    .explorer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { opacity: 0.92; color: #fff; }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Marquee Exits Grid */
+    .exit-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .exit-mini-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .exit-mini-stat .k {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-faint);
+    }
+    .exit-mini-stat .v {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 3px;
+    }
+    .exit-mini-stat .s {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .marquee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .marquee-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .marquee-card:hover {
+      border-color: var(--accent);
+    }
+    .marquee-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .marquee-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Callout boxes */
+    .callout {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+    .callout strong { color: var(--text); }
+
+    /* Feedback section */
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .feedback-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+    .feedback-item h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+    .feedback-item p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .prompt-box {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="yc-badge">Y</span>
+        <span>YC Startup Trends <span style="color:var(--text-muted);font-weight:500;">2005–2026</span></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#trends">Trends</a>
+        <a href="#compare">Compare</a>
+        <a href="#fall2026">Fall 2026</a>
+        <a href="#matrix">AI Overlap</a>
+        <a href="#exits">Exits</a>
+        <a href="#structural">Volume &amp; Geo</a>
+        <a href="#explorer">Explorer</a>
+        <a href="#methodology">Methodology &amp; Prompt</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" title="Switch color theme">☾ Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">Empirical Analysis • 21 Years of Y Combinator</div>
+      <h1>From Web 2.0 Consumer Apps to AI-Native Robotics, Defense &amp; Grid Power</h1>
+      <p>
+        A longitudinal classification and trend analysis of <strong>6,385 launched Y Combinator startups across 48 batches (Summer 2005 – Fall 2026)</strong>,
+        tracking how software, AI, hardware, defense, energy, healthcare, fintech, and consumer waves rose, converged, and rotated over two decades.
+      </p>
+      <div class="meta-strip">
+        <span>SOURCE: YC Public Directory (yc-oss Algolia index)</span>
+        <span>SNAPSHOT: Dec 10, 2026</span>
+        <span>ANALYZED: 6,385 companies (48 batches, S05–F26)</span>
+        <span>EXCLUDED PARTIAL FUTURE: 30 (W27: 28, S27: 1, Unspec: 1)</span>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpiStrip"></section>
+
+    <!-- Key Takeaways -->
+    <section class="insights-grid">
+      <div class="insight-card">
+        <h3>1. AI Became the Universal Substrate (20.6% → 90.0%)</h3>
+        <p>
+          In Fall 2026, <strong>90.0% (215/239)</strong> of YC startups incorporate AI/ML—up from 20.6% in 2015 and 29.0% in 2020.
+          Pure non-AI B2B SaaS shrank to just <strong>1.7% (4 companies)</strong> of Fall 2026's primary-sector mix.
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>2. The 2025–2026 "Bits to Atoms" Surge</h3>
+        <p>
+          After bottoming in 2023 (4.9%), <strong>Hardware &amp; Robotics</strong> surged <strong>6× to 29.7%</strong> in Fall 2026.
+          <strong>Defense &amp; Aerospace</strong> jumped from 1.4% (2023) to <strong>8.4%</strong>, while <strong>Energy</strong> rebounded to <strong>7.5%</strong>—now centered on AI data-center power &amp; grid infrastructure.
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>3. Great Rotation Out of Consumer, Fintech &amp; Crypto</h3>
+        <p>
+          <strong>Consumer &amp; EdTech</strong> declined steadily from 50–65% (2006–2010) to <strong>10.7% in 2026</strong>.
+          <strong>Fintech</strong> cooled from its 31.0% (2022) ZIRP peak to <strong>11.3% (F26)</strong>, while <strong>Crypto &amp; Web3</strong> fell from 5.7% (2022) to <strong>0.4% (1 company)</strong>.
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>4. Four-Batch Cadence &amp; US Re-Concentration</h3>
+        <p>
+          Switching to 4 batches/year (W/X/S/F) lifted 2026 volume to a record <strong>854 startups</strong>.
+          Meanwhile, US company share rebounded from its 2021 remote trough (<strong>55.4%</strong>) to <strong>88.5% in 2026</strong> as LatAm (10.5%→0.1%) and Asia (14.3%→0.9%) receded.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 1: Main Trends Over Time -->
+    <section id="trends">
+      <div class="section-head">
+        <div>
+          <h2>Category Trends Over Time</h2>
+          <p>Explore how each sector evolved by year or individual batch, as overlapping themes or a 100% stacked primary-sector mix.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="controls-bar">
+          <div class="control-group">
+            <span class="control-label">Granularity</span>
+            <div class="seg-group" id="granularityCtrl">
+              <button class="seg-btn active" data-val="year">By Year (2005–2026)</button>
+              <button class="seg-btn" data-val="batch">By Batch (48 Batches)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Lens</span>
+            <div class="seg-group" id="lensCtrl">
+              <button class="seg-btn active" data-val="multi">Multi-Label (Overlapping)</button>
+              <button class="seg-btn" data-val="primary">Primary Sector (100% Stacked)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Metric</span>
+            <div class="seg-group" id="metricCtrl">
+              <button class="seg-btn active" data-val="pct">% of Cohort</button>
+              <button class="seg-btn" data-val="count">Company Count (#)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Window</span>
+            <div class="seg-group" id="windowCtrl">
+              <button class="seg-btn active" data-val="2005">All (2005–26)</button>
+              <button class="seg-btn" data-val="2015">2015–26</button>
+              <button class="seg-btn" data-val="2020">2020–26</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pill-row" id="catPills"></div>
+        <div class="pill-row" id="catPresets" style="margin-top:-6px;">
+          <span class="control-label" style="align-self:center;">Quick Presets:</span>
+          <button class="preset-btn" data-preset="core">Core Prompt Focus (AI, Software, Hardware, Defense, Energy)</button>
+          <button class="preset-btn" data-preset="hardtech">Hard Tech Trio (Hardware, Defense, Energy)</button>
+          <button class="preset-btn" data-preset="rotation">Rotation Sectors (Consumer, Fintech, Bio, Crypto)</button>
+          <button class="preset-btn" data-preset="all">Show All 10</button>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="mainTrendChart"></canvas>
+        </div>
+
+        <div class="callout">
+          <strong>Reading Note — Two Lenses:</strong> In <em>Multi-Label</em> mode, a company building AI-powered defense drones counts in <strong>AI &amp; ML</strong>, <strong>Hardware &amp; Robotics</strong>, and <strong>Defense &amp; Aerospace</strong> (so percentages sum above 100%). Switch to <em>Primary Sector</em> for a mutually-exclusive 100% stacked composition anchored on YC's official subindustry.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Batch-to-Batch Comparison Studio -->
+    <section id="compare">
+      <div class="section-head">
+        <div>
+          <h2>Batch-to-Batch Comparison Studio</h2>
+          <p>Compare any two YC cohorts head-to-head to measure structural shifts across all 10 categories.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="controls-bar">
+          <div class="control-group">
+            <span class="control-label">Baseline Batch A</span>
+            <select id="batchASelect"></select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Comparison Batch B</span>
+            <select id="batchBSelect"></select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Presets</span>
+            <button class="preset-btn" data-cmp="Winter 2022|Fall 2026">W22 (ZIRP Peak) → F26</button>
+            <button class="preset-btn" data-cmp="Summer 2023|Fall 2026">S23 (Early AI) → F26</button>
+            <button class="preset-btn" data-cmp="Winter 2015|Fall 2026">W15 (10yr ago) → F26</button>
+            <button class="preset-btn" data-cmp="Winter 2026|Fall 2026">W26 → F26</button>
+          </div>
+        </div>
+        <div class="two-col-wide">
+          <div>
+            <div class="chart-box-tall">
+              <canvas id="compareChart"></canvas>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="compareTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num" id="cmpHeadA">Batch A</th>
+                  <th class="num" id="cmpHeadB">Batch B</th>
+                  <th class="num">Swing (pp)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Fall 2026 Spotlight & Emerging Frontier Themes -->
+    <section id="fall2026">
+      <div class="section-head">
+        <div>
+          <h2>Fall 2026 Spotlight &amp; Frontier Sub-Themes</h2>
+          <p>Deep dive into the 239 launched companies in Fall 2026 alongside fast-rising micro-themes from 2020–2026.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin:0 0 4px;font-size:16px;">Fall 2026 Primary Sector Breakdown (n = 239)</h3>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--text-muted);">Mutually-exclusive primary classification (sums to 100%). Nearly half are AI-Native Software, while Hard Tech + Defense + Energy represent 28.9% combined.</p>
+          <div class="chart-box-sm">
+            <canvas id="f26DonutChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 4px;font-size:16px;">Frontier Micro-Themes Across Recent Batches (2020–2026)</h3>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--text-muted);">% of each batch mentioning specific frontier waves: AI Agents, Robotics/Embodied AI, Data Center &amp; Grid Power, Coding Agents, and Voice AI.</p>
+          <div class="chart-box-sm">
+            <canvas id="themesChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: AI Convergence & Cross-Category Matrix -->
+    <section id="matrix">
+      <div class="section-head">
+        <div>
+          <h2>AI Convergence &amp; Category Overlap Matrix</h2>
+          <p>Read across any row: what % of companies in Row Category <em>also</em> belong to Column Category?</p>
+        </div>
+        <div class="seg-group" id="matrixCtrl">
+          <button class="seg-btn active" data-val="recent">2025–2026 (n = 1,476)</button>
+          <button class="seg-btn" data-val="all">All-Time 2005–2026 (n = 6,385)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="heatmapContainer"></div>
+        <div class="callout">
+          <strong>Key Finding:</strong> In 2025–2026, AI is no longer a separate vertical—it overlaps with <strong>91.6%</strong> of Healthcare &amp; Biotech, <strong>90.5%</strong> of B2B Software, <strong>89.7%</strong> of Cybersecurity, <strong>82.7%</strong> of Fintech, and <strong>68.5%</strong> of Hardware &amp; Robotics startups.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Successful Exits & Cohort Maturation -->
+    <section id="exits">
+      <div class="section-head">
+        <div>
+          <h2>Successful Exits &amp; Cohort Maturation</h2>
+          <p>Tracking Public IPOs/listings and Acquisitions across 21 years of cohorts, controlling for startup vintage.</p>
+        </div>
+        <button class="btn btn-accent" id="jumpToExitsBtn">Browse all 892 exited startups in Explorer ↓</button>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="exit-stat-strip" id="exitStatStrip"></div>
+        <div class="two-col">
+          <div>
+            <h3 style="margin:0 0 4px;font-size:15.5px;">Exits &amp; Maturation Curve by Cohort Year (2005–2026)</h3>
+            <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Bars show total exits (Acquired + Public); orange line shows % of cohort exited. Older cohorts mature to 26–62% exit rates; note 2023's rapid 11.8% early AI M&amp;A pace.</p>
+            <div class="chart-box-sm">
+              <canvas id="exitsYearChart"></canvas>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <h3 style="margin:0 0 2px;font-size:15.5px;">Exit Performance by Category</h3>
+                <p style="margin:0;font-size:12.5px;color:var(--text-muted);">Use Mature Cohorts (2005–2020) for fair vintage-adjusted comparisons.</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <div class="seg-group" id="exitVintageCtrl">
+                  <button class="seg-btn active" data-val="mature">Mature (05–20)</button>
+                  <button class="seg-btn" data-val="all">All-Time</button>
+                </div>
+                <div class="seg-group" id="exitMetricCtrl">
+                  <button class="seg-btn active" data-val="rate">Rate %</button>
+                  <button class="seg-btn" data-val="count">Count #</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-box-sm">
+              <canvas id="exitsCatChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>Exit Methodology &amp; Caveats:</strong> <em>Total Exits</em> combines YC statuses <code>Public</code> (22) and <code>Acquired</code> (870). Two nuances matter: (1) <strong>Cohort Vintage</strong>—startups take 5–10+ years to exit, so 2021–2026 cohorts (where AI &amp; Defense surged) have artificially low raw exit %; switching to <em>Mature Cohorts (2005–2020, 6+ yrs)</em> corrects this skew. (2) <strong>Scale &amp; Private Giants</strong>—YC's <code>Acquired</code> status covers both $1B+ acquisitions and smaller acqui-hires, does not capture <strong>34 Active YC Top Companies</strong> still private (e.g., Stripe, Scale AI), and retains historical tags on edge cases like Reddit (S05, marked <code>Acquired</code> from its 2006 sale despite its 2024 IPO).
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0 0 2px;font-size:16px;">Marquee YC Exits Showcase (22 Public + 37 Top Acquisitions)</h3>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Filter notable IPOs and YC Top-Company acquisitions by exit type or sector.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="seg-group" id="marqueeTypeCtrl">
+              <button class="seg-btn active" data-val="all">All Marquee (59)</button>
+              <button class="seg-btn" data-val="Public">Public IPOs (22)</button>
+              <button class="seg-btn" data-val="Acquired">Top Acquired (37)</button>
+            </div>
+            <select id="marqueeCatSelect"></select>
+          </div>
+        </div>
+        <div class="marquee-grid" id="marqueeGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Structural Shifts -->
+    <section id="structural">
+      <div class="section-head">
+        <div>
+          <h2>Structural Shifts: Batch Cadence, Geography &amp; Outcomes</h2>
+          <p>How YC's operating model, geographic footprint, and company lifecycle evolved alongside its sector mix.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="controls-bar">
+          <div class="seg-group" id="structCtrl">
+            <button class="seg-btn active" data-val="volume">Annual Volume &amp; 4-Batch Cadence</button>
+            <button class="seg-btn" data-val="geo">Geographic Re-Concentration (2015–2026)</button>
+            <button class="seg-btn" data-val="status">Company Lifecycle Status by Year</button>
+            <button class="seg-btn" data-val="eras">Four YC Eras Comparison</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="structChart"></canvas>
+        </div>
+        <div id="structCaption" class="callout"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Interactive Startup Explorer -->
+    <section id="explorer">
+      <div class="section-head">
+        <div>
+          <h2>Interactive YC Startup Explorer</h2>
+          <p>Filter, search, sort, and export all 6,385 classified YC companies across 48 batches.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="explorer-filters">
+          <input type="search" id="expSearch" placeholder="Search name, one-liner, or location (e.g., turbine, drone, robotics, agent)..." />
+          <select id="expBatch"></select>
+          <select id="expCat"></select>
+          <select id="expPrimary"></select>
+          <select id="expStatus">
+            <option value="">All Statuses</option>
+            <option value="EXITS">Successful Exits (Public + Acquired)</option>
+            <option value="Public">Public (IPO / Listed)</option>
+            <option value="Acquired">Acquired</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="explorer-meta">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span id="expCount">Loading...</span>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="expTopOnly" /> Top Companies Only
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="expHiringOnly" /> Currently Hiring
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="expReset">Reset Filters</button>
+            <button class="btn btn-accent" id="expExport">Export Filtered CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:160px;">Company</th>
+                <th style="width:74px;">Batch</th>
+                <th style="width:170px;">Primary Sector</th>
+                <th>One-Liner &amp; Multi-Label Categories</th>
+                <th style="width:140px;">Location</th>
+                <th style="width:90px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="expBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="expPageInfo"></span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" id="expPrev">← Prev</button>
+            <button class="btn" id="expNext">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: Methodology & Prompt Feedback -->
+    <section id="methodology">
+      <div class="section-head">
+        <div>
+          <h2>Methodology, Data Caveats &amp; Prompt Improvement Feedback</h2>
+          <p>Transparent documentation of classification rules, biases discovered in the data, and concrete recommendations to sharpen this prompt.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">Methodology &amp; Known Biases</h3>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:8px;">
+            <li><strong>Dataset:</strong> 6,415 companies from YC's public directory (Algolia index via <code>yc-oss</code>, snapshot <strong>Dec 10, 2026</strong>). 30 partial/future records (<code>Winter 2027: 28</code>, <code>Summer 2027: 1</code>, <code>Unspecified: 1</code>) are excluded from time-series charts so incomplete cohorts don't distort trend percentages, leaving <strong>6,385 companies across 48 batches (S05–F26)</strong>.</li>
+            <li><strong>Dual Classification System:</strong> Because modern startups span multiple categories (e.g., an AI defense drone maker), each company receives both (a) <strong>10 Multi-Label Categories</strong> using YC's <code>industry</code>, <code>subindustry</code>, <code>tags</code>, plus precision-tested word-boundary regexes on <code>name</code>, <code>one_liner</code>, and <code>long_description</code> (with false-positive guards such as excluding RPA from Robotics and "cyber defense" from Military Defense), and (b) a mutually-exclusive <strong>Primary Sector</strong> anchored first on YC's official subindustry.</li>
+            <li><strong>Retrospective Profile-Update Bias (Important!):</strong> YC founders actively update their directory profiles when pivoting. For example, ~44% of <code>Winter 2022</code> companies (8 months pre-ChatGPT) now mention AI and ~10% mention "AI agents" due to post-2023 pivots. Pre-2023 AI shares therefore reflect <em>current post-pivot positioning</em>, whereas 2023–2026 batches reflect launch-time positioning.</li>
+            <li><strong>Cadence Change:</strong> YC shifted from 2 batches/year (Winter/Summer) to 4 batches/year (Winter/Spring/Summer/Fall) starting Fall 2024; batch-level counts therefore became smaller per batch even as annual total volume reached an all-time high (854 in 2026).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">How to Improve the Original Prompt</h3>
+          <div class="feedback-grid">
+            <div class="feedback-item">
+              <h4>1. Define the Classification Policy</h4>
+              <p>Specify whether categories should be <strong>mutually exclusive</strong> (sums to 100%) or <strong>multi-label</strong> (e.g., AI + Defense + Hardware overlap), and provide an explicit taxonomy rather than "etc."</p>
+            </div>
+            <div class="feedback-item">
+              <h4>2. Scope Time Range &amp; Partial Batches</h4>
+              <p>State the exact window (e.g., 2015–2026 vs all-time 2005–2026), whether to group by year or batch, and how to handle partial future batches like Winter 2027.</p>
+            </div>
+            <div class="feedback-item">
+              <h4>3. Specify Target Audience &amp; Metrics</h4>
+              <p>Clarify who will read this (VC investor, founder, journalist) and which metrics matter beyond counts: % share, YoY deltas, AI-overlap, geography, hiring, or exit outcomes.</p>
+            </div>
+            <div class="feedback-item">
+              <h4>4. Constrain Technical &amp; Visual Deliverables</h4>
+              <p>Specify single-file vs modular HTML, offline support, required interactive widgets (batch comparator, searchable directory, CSV export), and whether to highlight data caveats like profile-edit bias.</p>
+            </div>
+          </div>
+          <div class="prompt-box">Improved Prompt Example:
+"Analyze all completed Y Combinator batches from 2015 through Fall 2026 using the public YC directory (excluding incomplete future batches). Classify startups using BOTH (1) a 10-category multi-label taxonomy [AI/ML, B2B Software, Hardware/Robotics, Defense/Aerospace, Energy/Climate, Healthcare/Biotech, Fintech, Consumer/EdTech, Cybersecurity, Crypto/Web3] and (2) a mutually-exclusive primary sector. Quantify trends by year and batch (% share and counts), AI convergence across verticals, and Fall 2026 highlights, noting any retrospective profile-update bias. Build an offline-ready interactive HTML report in ./report/ featuring a multi-mode trend chart, batch-to-batch comparator, AI overlap heatmap, and searchable/exportable startup table."</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Generated from YC Public Directory snapshot (2026-12-10) • Saved in /home/miti/Documents/yCombinator/report/</span>
+      <span>Built with offline Chart.js • All 6,385 completed-batch startups indexed</span>
+    </footer>
+  </main>
+
+  <script>
+    const S = window.YC_SUMMARY;
+    const COMPANIES = window.YC_COMPANIES;
+
+    const COLORS = {
+      "AI & ML": "#ff6600",
+      "B2B Software & Cloud": "#2563eb",
+      "Hardware & Robotics": "#0d9488",
+      "Healthcare & Biotech": "#db2777",
+      "Fintech": "#16a34a",
+      "Consumer & EdTech": "#7c3aed",
+      "Energy & Climate": "#eab308",
+      "Defense & Aerospace": "#dc2626",
+      "Cybersecurity": "#0284c7",
+      "Crypto & Web3": "#9333ea",
+      "AI-Native Software & Infra": "#ff6600",
+      "B2B Software & Cloud (Non-AI)": "#64748b",
+    };
+
+    const PRESETS = {
+      core: ["AI & ML", "B2B Software & Cloud", "Hardware & Robotics", "Defense & Aerospace", "Energy & Climate"],
+      hardtech: ["Hardware & Robotics", "Defense & Aerospace", "Energy & Climate"],
+      rotation: ["Consumer & EdTech", "Fintech", "Healthcare & Biotech", "Crypto & Web3"],
+      all: [...S.meta.categories],
+    };
+
+    let state = {
+      granularity: "year",
+      lens: "multi",
+      metric: "pct",
+      minYear: 2005,
+      selectedCats: new Set(["AI & ML", "B2B Software & Cloud", "Hardware & Robotics", "Defense & Aerospace", "Energy & Climate", "Consumer & EdTech", "Fintech"]),
+      batchA: "Winter 2022",
+      batchB: "Fall 2026",
+      matrixMode: "recent",
+      exitVintage: "mature",
+      exitMetric: "rate",
+      marqueeType: "all",
+      marqueeCat: "",
+      structTab: "volume",
+      expPage: 1,
+      expPerPage: 25,
+    };
+
+    const charts = {};
+
+    function getThemeColors() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      return {
+        text: dark ? "#eef1f6" : "#16181d",
+        muted: dark ? "#9aa4b2" : "#5a606d",
+        grid: dark ? "rgba(255,255,255,0.08)" : "rgba(22,24,29,0.07)",
+        surface: dark ? "#161b22" : "#ffffff",
+      };
+    }
+
+    function fmtNum(n) { return Number(n).toLocaleString("en-US"); }
+
+    // 1. Render KPI Strip
+    function renderKPIs() {
+      const f26 = S.fall_2026;
+      const y2023 = S.years.find(y => y.year === 2023);
+      const y2026 = S.years.find(y => y.year === 2026);
+      const cards = [
+        {
+          label: "Analyzed Startups",
+          val: fmtNum(S.overall.count),
+          sub: `${S.meta.batch_count} batches (S05–F26) • ${fmtNum(S.overall.statuses.Active || 0)} active`,
+        },
+        {
+          label: "Fall 2026 Class",
+          val: fmtNum(f26.count),
+          sub: `2026 full-year record: <strong>${fmtNum(y2026.count)}</strong> across 4 batches`,
+        },
+        {
+          label: "AI & ML Share (F26)",
+          val: `${f26.cat_pcts["AI & ML"]}%`,
+          sub: `<span class="delta-up">▲ +${(f26.cat_pcts["AI & ML"] - y2023.cat_pcts["AI & ML"]).toFixed(1)}pp</span> vs 2023 (${f26.cat_counts["AI & ML"]} of ${f26.count})`,
+        },
+        {
+          label: "Hardware & Robotics (F26)",
+          val: `${f26.cat_pcts["Hardware & Robotics"]}%`,
+          sub: `<span class="delta-up">▲ 6.1×</span> vs 2023 trough (4.9% → ${f26.cat_counts["Hardware & Robotics"]} startups)`,
+        },
+        {
+          label: "Defense & Energy (F26)",
+          val: `${f26.cat_pcts["Defense & Aerospace"]}% / ${f26.cat_pcts["Energy & Climate"]}%`,
+          sub: `Defense: ${f26.cat_counts["Defense & Aerospace"]} • Energy: ${f26.cat_counts["Energy & Climate"]} (Grid & AI Power)`,
+        },
+        {
+          label: "Successful Exits",
+          val: `${fmtNum(S.exits.overall.total_exits)} (${S.exits.overall.exit_rate}%)`,
+          sub: `<strong>${S.exits.mature.exit_rate}%</strong> in mature 05–20 batches • ${S.exits.overall.public} Public, ${fmtNum(S.exits.overall.acquired)} Acq`,
+        },
+      ];
+      document.getElementById("kpiStrip").innerHTML = cards.map(c => `
+        <div class="kpi-card">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-val">${c.val}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    // 2. Render Category Pills
+    function renderCatPills() {
+      const container = document.getElementById("catPills");
+      const list = state.lens === "multi" ? S.meta.categories : S.meta.primary_sectors;
+      const presetsRow = document.getElementById("catPresets");
+      presetsRow.style.display = state.lens === "multi" ? "flex" : "none";
+
+      if (state.lens === "primary") {
+        container.innerHTML = list.map(cat => `
+          <span class="cat-pill active" style="--pill-color:${COLORS[cat]};cursor:default;">
+            <span class="cat-dot" style="background:${COLORS[cat]}"></span>${cat}
+          </span>
+        `).join("");
+        return;
+      }
+
+      container.innerHTML = list.map(cat => {
+        const active = state.selectedCats.has(cat);
+        return `
+          <button class="cat-pill ${active ? "active" : ""}" data-cat="${cat}" style="--pill-color:${COLORS[cat]}">
+            <span class="cat-dot" style="background:${COLORS[cat]}"></span>${cat}
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = btn.dataset.cat;
+          if (state.selectedCats.has(c)) {
+            if (state.selectedCats.size > 1) state.selectedCats.delete(c);
+          } else {
+            state.selectedCats.add(c);
+          }
+          renderCatPills();
+          renderMainTrendChart();
+        });
+      });
+    }
+
+    // 3. Main Trend Chart
+    function renderMainTrendChart() {
+      const tc = getThemeColors();
+      const rows = (state.granularity === "year" ? S.years : S.batches).filter(r => r.year >= state.minYear);
+      const labels = rows.map(r => state.granularity === "year" ? String(r.year) : r.code);
+      const isPrimary = state.lens === "primary";
+      const isPct = state.metric === "pct";
+
+      const seriesNames = isPrimary ? S.meta.primary_sectors : S.meta.categories.filter(c => state.selectedCats.has(c));
+      const datasets = seriesNames.map(name => {
+        const vals = rows.map(r => {
+          if (isPrimary) return isPct ? r.prim_pcts[name] : r.prim_counts[name];
+          return isPct ? r.cat_pcts[name] : r.cat_counts[name];
+        });
+        const color = COLORS[name] || "#888";
+        return {
+          label: name,
+          data: vals,
+          borderColor: color,
+          backgroundColor: isPrimary ? color + "cc" : color + "18",
+          borderWidth: isPrimary ? 1.2 : 2.4,
+          fill: isPrimary ? "origin" : false,
+          tension: 0.25,
+          pointRadius: state.granularity === "year" ? 3 : 2,
+          pointHoverRadius: 5,
+        };
+      });
+
+      if (charts.main) charts.main.destroy();
+      charts.main = new Chart(document.getElementById("mainTrendChart"), {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: tc.surface,
+              titleColor: tc.text,
+              bodyColor: tc.text,
+              borderColor: tc.grid,
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  const r = rows[idx];
+                  return state.granularity === "year"
+                    ? `${r.year} (${fmtNum(r.count)} companies, ${r.batches} batches)`
+                    : `${r.batch} (${r.code}) — ${fmtNum(r.count)} companies`;
+                },
+                label: (item) => {
+                  const idx = item.dataIndex;
+                  const r = rows[idx];
+                  const name = item.dataset.label;
+                  const pct = isPrimary ? r.prim_pcts[name] : r.cat_pcts[name];
+                  const cnt = isPrimary ? r.prim_counts[name] : r.cat_counts[name];
+                  return ` ${name}: ${pct}% (${cnt})`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: tc.muted, maxRotation: 45, autoSkip: true, maxTicksLimit: 24 },
+              grid: { color: tc.grid },
+            },
+            y: {
+              stacked: isPrimary,
+              min: 0,
+              max: isPrimary && isPct ? 100 : undefined,
+              ticks: {
+                color: tc.muted,
+                callback: v => isPct ? `${v}%` : v,
+              },
+              grid: { color: tc.grid },
+            },
+          },
+        },
+      });
+    }
+
+    // 4. Batch-to-Batch Comparison Studio
+    function initBatchSelectors() {
+      const selA = document.getElementById("batchASelect");
+      const selB = document.getElementById("batchBSelect");
+      const rev = [...S.batches].reverse();
+      const opts = rev.map(b => `<option value="${b.batch}">${b.batch} (${b.code}, n=${b.count})</option>`).join("");
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = state.batchA;
+      selB.value = state.batchB;
+
+      selA.addEventListener("change", () => { state.batchA = selA.value; renderCompare(); });
+      selB.addEventListener("change", () => { state.batchB = selB.value; renderCompare(); });
+
+      document.querySelectorAll("[data-cmp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [a, b] = btn.dataset.cmp.split("|");
+          state.batchA = a; state.batchB = b;
+          selA.value = a; selB.value = b;
+          renderCompare();
+        });
+      });
+    }
+
+    function renderCompare() {
+      const tc = getThemeColors();
+      const bA = S.batches.find(b => b.batch === state.batchA);
+      const bB = S.batches.find(b => b.batch === state.batchB);
+      if (!bA || !bB) return;
+
+      document.getElementById("cmpHeadA").textContent = `${bA.code} (n=${bA.count})`;
+      document.getElementById("cmpHeadB").textContent = `${bB.code} (n=${bB.count})`;
+
+      const rows = S.meta.categories.map(cat => ({
+        cat,
+        aPct: bA.cat_pcts[cat],
+        aCnt: bA.cat_counts[cat],
+        bPct: bB.cat_pcts[cat],
+        bCnt: bB.cat_counts[cat],
+        diff: +(bB.cat_pcts[cat] - bA.cat_pcts[cat]).toFixed(1),
+      })).sort((x, y) => y.diff - x.diff);
+
+      document.querySelector("#compareTable tbody").innerHTML = rows.map(r => {
+        const cls = r.diff > 0 ? "delta-up" : r.diff < 0 ? "delta-down" : "";
+        const sign = r.diff > 0 ? "+" : "";
+        return `
+          <tr>
+            <td><span class="cat-dot" style="display:inline-block;background:${COLORS[r.cat]};margin-right:7px;"></span><strong>${r.cat}</strong></td>
+            <td class="num">${r.aPct.toFixed(1)}% <span style="color:var(--text-faint)">(${r.aCnt})</span></td>
+            <td class="num">${r.bPct.toFixed(1)}% <span style="color:var(--text-faint)">(${r.bCnt})</span></td>
+            <td class="num ${cls}">${sign}${r.diff.toFixed(1)}pp</td>
+          </tr>
+        `;
+      }).join("");
+
+      if (charts.compare) charts.compare.destroy();
+      charts.compare = new Chart(document.getElementById("compareChart"), {
+        type: "bar",
+        data: {
+          labels: rows.map(r => r.cat),
+          datasets: [
+            {
+              label: `${bA.batch} (${bA.code})`,
+              data: rows.map(r => r.aPct),
+              backgroundColor: "#94a3b8",
+              borderRadius: 4,
+            },
+            {
+              label: `${bB.batch} (${bB.code})`,
+              data: rows.map(r => r.bPct),
+              backgroundColor: "#ff6600",
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top", labels: { color: tc.text } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const r = rows[ctx.dataIndex];
+                  const cnt = ctx.datasetIndex === 0 ? r.aCnt : r.bCnt;
+                  return ` ${ctx.dataset.label}: ${ctx.raw}% (${cnt} companies)`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              ticks: { color: tc.muted, callback: v => v + "%" },
+              grid: { color: tc.grid },
+            },
+            y: {
+              ticks: { color: tc.text, font: { size: 12 } },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    // 5. Fall 2026 Donut & Frontier Themes
+    function renderF26AndThemes() {
+      const tc = getThemeColors();
+      const f26 = S.fall_2026;
+      const ordered = [...S.meta.primary_sectors]
+        .map(p => ({ p, cnt: f26.prim_counts[p], pct: f26.prim_pcts[p] }))
+        .sort((a, b) => b.cnt - a.cnt);
+
+      if (charts.f26Donut) charts.f26Donut.destroy();
+      charts.f26Donut = new Chart(document.getElementById("f26DonutChart"), {
+        type: "doughnut",
+        data: {
+          labels: ordered.map(x => `${x.p} (${x.pct}%)`),
+          datasets: [{
+            data: ordered.map(x => x.cnt),
+            backgroundColor: ordered.map(x => COLORS[x.p]),
+            borderColor: tc.surface,
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "58%",
+          plugins: {
+            legend: { position: "right", labels: { color: tc.text, boxWidth: 11, font: { size: 11.5 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const x = ordered[ctx.dataIndex];
+                  return ` ${x.p}: ${x.cnt} startups (${x.pct}%)`;
+                },
+              },
+            },
+          },
+        },
+      });
+
+      const themes = [
+        { key: "AI Agents / Agentic", color: "#ff6600" },
+        { key: "Robotics & Embodied AI", color: "#0d9488" },
+        { key: "Data Center & Grid Power", color: "#eab308" },
+        { key: "Coding & Dev Agents", color: "#2563eb" },
+        { key: "Voice AI & Telephony", color: "#db2777" },
+      ];
+      const tRows = S.themes_recent;
+      if (charts.themes) charts.themes.destroy();
+      charts.themes = new Chart(document.getElementById("themesChart"), {
+        type: "line",
+        data: {
+          labels: tRows.map(r => r.code),
+          datasets: themes.map(t => ({
+            label: t.key,
+            data: tRows.map(r => r[t.key]),
+            borderColor: t.color,
+            backgroundColor: t.color + "22",
+            borderWidth: 2.3,
+            tension: 0.28,
+            pointRadius: 2.5,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { color: tc.text, boxWidth: 11, font: { size: 11.5 } } },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const r = tRows[items[0].dataIndex];
+                  return `${r.batch} (n=${r.count})`;
+                },
+                label: (ctx) => {
+                  const r = tRows[ctx.dataIndex];
+                  const k = ctx.dataset.label;
+                  return ` ${k}: ${r[k]}% (${r[k + "_n"]})`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: { ticks: { color: tc.muted }, grid: { color: tc.grid } },
+            y: { min: 0, ticks: { color: tc.muted, callback: v => v + "%" }, grid: { color: tc.grid } },
+          },
+        },
+      });
+    }
+
+    // 6. Heatmap Matrix
+    function renderHeatmap() {
+      const mat = state.matrixMode === "recent" ? S.cooccurrence_recent : S.cooccurrence_all;
+      const cats = S.meta.categories;
+      const shortNames = {
+        "AI & ML": "AI/ML",
+        "B2B Software & Cloud": "B2B SW",
+        "Hardware & Robotics": "Hardware",
+        "Healthcare & Biotech": "Health",
+        "Fintech": "Fintech",
+        "Consumer & EdTech": "Consumer",
+        "Energy & Climate": "Energy",
+        "Defense & Aerospace": "Defense",
+        "Cybersecurity": "Cybersec",
+        "Crypto & Web3": "Crypto",
+      };
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+
+      let html = `<table class="heatmap-table"><thead><tr><th class="row-head">Row Category ↓ / Also In →</th>`;
+      cats.forEach(c => { html += `<th>${shortNames[c]}</th>`; });
+      html += `</tr></thead><tbody>`;
+
+      cats.forEach(rCat => {
+        html += `<tr><th class="row-head"><span class="cat-dot" style="display:inline-block;background:${COLORS[rCat]};margin-right:6px;"></span>${rCat}</th>`;
+        cats.forEach(cCat => {
+          const cell = mat[rCat][cCat];
+          const pct = cell.pct_of_row;
+          const isDiag = rCat === cCat;
+          let bg = "transparent";
+          let fg = dark ? "#eef1f6" : "#16181d";
+          if (isDiag) {
+            bg = dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)";
+            fg = dark ? "#8b949e" : "#777";
+          } else if (pct > 0) {
+            const alpha = Math.min(0.88, 0.08 + (pct / 100) * 0.82);
+            bg = `rgba(255, 102, 0, ${alpha.toFixed(2)})`;
+            if (pct >= 55) fg = "#ffffff";
+          }
+          html += `<td class="heatmap-cell" style="background:${bg};color:${fg};" title="${cell.count} companies in both ${rCat} and ${cCat} (${pct}% of ${rCat})">${isDiag ? fmtNum(cell.count) : pct.toFixed(0) + "%"}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById("heatmapContainer").innerHTML = html;
+    }
+
+    // 6B. Successful Exits Section
+    function renderExitsSection() {
+      const tc = getThemeColors();
+      const ex = S.exits;
+
+      document.getElementById("exitStatStrip").innerHTML = [
+        { k: "Total Exits (All-Time)", v: fmtNum(ex.overall.total_exits), s: `${ex.overall.exit_rate}% of ${fmtNum(ex.overall.count)} companies` },
+        { k: "Mature Cohort Rate (05–20)", v: `${ex.mature.exit_rate}%`, s: `${fmtNum(ex.mature.total_exits)} exits across ${fmtNum(ex.mature.count)} startups (6+ yrs)` },
+        { k: "Public Companies (IPO)", v: fmtNum(ex.overall.public), s: `Dropbox, Airbnb, DoorDash, Coinbase, GitLab, Oklo…` },
+        { k: "Acquired Companies", v: fmtNum(ex.overall.acquired), s: `${ex.overall.top_acquired} YC Top Companies (Twitch, Segment, Cruise…)` },
+        { k: "Top Companies Exited", v: `${ex.overall.top_exits} / ${S.overall.top_companies}`, s: `+ ${ex.overall.top_active} Active private giants (Stripe, Scale AI…)` },
+      ].map(m => `
+        <div class="exit-mini-stat">
+          <div class="k">${m.k}</div>
+          <div class="v">${m.v}</div>
+          <div class="s">${m.s}</div>
+        </div>
+      `).join("");
+
+      // Chart A: Exits by Year (Combo Stacked Bar + Exit Rate Line)
+      const yRows = ex.by_year;
+      if (charts.exitsYear) charts.exitsYear.destroy();
+      charts.exitsYear = new Chart(document.getElementById("exitsYearChart"), {
+        type: "bar",
+        data: {
+          labels: yRows.map(r => r.year),
+          datasets: [
+            {
+              type: "line",
+              label: "Exit Rate (%)",
+              data: yRows.map(r => r.exit_rate),
+              borderColor: "#ff6600",
+              backgroundColor: "#ff6600",
+              borderWidth: 2.6,
+              tension: 0.25,
+              pointRadius: 3,
+              yAxisID: "y1",
+              order: 0,
+            },
+            {
+              type: "bar",
+              label: "Acquired",
+              data: yRows.map(r => r.acquired),
+              backgroundColor: "#2563ebcc",
+              stack: "ex",
+              yAxisID: "y",
+              order: 1,
+            },
+            {
+              type: "bar",
+              label: "Public (IPO)",
+              data: yRows.map(r => r.public),
+              backgroundColor: "#7c3aed",
+              stack: "ex",
+              yAxisID: "y",
+              order: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { color: tc.text, boxWidth: 11, font: { size: 11.5 } } },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const r = yRows[items[0].dataIndex];
+                  return `${r.year} Cohort (n=${fmtNum(r.count)})`;
+                },
+                afterBody: (items) => {
+                  const r = yRows[items[0].dataIndex];
+                  return [`Total Exits: ${r.total_exits} (${r.exit_rate}%)`, `Active: ${r.active} • Inactive: ${r.inactive}`];
+                },
+              },
+            },
+          },
+          scales: {
+            x: { ticks: { color: tc.muted }, grid: { display: false } },
+            y: {
+              stacked: true,
+              position: "left",
+              title: { display: true, text: "Exits (#)", color: tc.muted, font: { size: 11 } },
+              ticks: { color: tc.muted },
+              grid: { color: tc.grid },
+            },
+            y1: {
+              position: "right",
+              min: 0,
+              max: 70,
+              title: { display: true, text: "Exit Rate (%)", color: "#ff6600", font: { size: 11 } },
+              ticks: { color: "#ff6600", callback: v => v + "%" },
+              grid: { drawOnChartArea: false },
+            },
+          },
+        },
+      });
+
+      renderExitsCatChart();
+      renderMarqueeExits();
+    }
+
+    function renderExitsCatChart() {
+      const tc = getThemeColors();
+      const raw = state.exitVintage === "mature" ? S.exits.by_category_mature : S.exits.by_category_all;
+      const isRate = state.exitMetric === "rate";
+      const rows = [...raw].sort((a, b) => isRate ? (b.exit_rate - a.exit_rate) : (b.exits - a.exits));
+
+      if (charts.exitsCat) charts.exitsCat.destroy();
+      charts.exitsCat = new Chart(document.getElementById("exitsCatChart"), {
+        type: "bar",
+        data: {
+          labels: rows.map(r => r.name),
+          datasets: [{
+            label: isRate ? "Exit Rate (%)" : "Total Exits (#)",
+            data: rows.map(r => isRate ? r.exit_rate : r.exits),
+            backgroundColor: rows.map(r => (COLORS[r.name] || "#2563eb") + "dd"),
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const r = rows[ctx.dataIndex];
+                  return ` Exits: ${r.exits} / ${fmtNum(r.count)} (${r.exit_rate}%) — ${r.public} Public, ${r.acquired} Acquired`;
+                },
+                afterLabel: (ctx) => {
+                  const r = rows[ctx.dataIndex];
+                  return ` Top Companies: ${r.top_exits} exited, ${r.top_active} active private`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              min: 0,
+              ticks: { color: tc.muted, callback: v => isRate ? v + "%" : v },
+              grid: { color: tc.grid },
+            },
+            y: {
+              ticks: { color: tc.text, font: { size: 11.5 } },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    function initMarqueeControls() {
+      const sel = document.getElementById("marqueeCatSelect");
+      sel.innerHTML = `<option value="">All Categories</option>` +
+        S.meta.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.addEventListener("change", () => { state.marqueeCat = sel.value; renderMarqueeExits(); });
+
+      document.getElementById("jumpToExitsBtn").addEventListener("click", () => {
+        document.getElementById("expBatch").value = "";
+        document.getElementById("expCat").value = "";
+        document.getElementById("expPrimary").value = "";
+        document.getElementById("expSearch").value = "";
+        document.getElementById("expTopOnly").checked = false;
+        document.getElementById("expHiringOnly").checked = false;
+        document.getElementById("expStatus").value = "EXITS";
+        state.expPage = 1;
+        runExplorerFilter();
+        document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
+    function renderMarqueeExits() {
+      const items = S.exits.marquee.filter(m => {
+        if (state.marqueeType !== "all" && m.status !== state.marqueeType) return false;
+        if (state.marqueeCat && !m.categories.includes(state.marqueeCat)) return false;
+        return true;
+      });
+      const grid = document.getElementById("marqueeGrid");
+      if (!items.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:12px;">No marquee exits match this filter.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(m => `
+        <div class="marquee-card">
+          <div class="marquee-top">
+            <a href="${esc(m.url)}" target="_blank" rel="noopener" style="font-weight:750;font-size:13.5px;">${esc(m.name)}</a>
+            <span class="badge badge-status-${esc(m.status)}" style="margin:0;">${m.status === "Public" ? "IPO / Public" : "★ Acquired"}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-faint);font-family:var(--font-mono);">${esc(m.batch)} • ${esc(m.primary)}</div>
+          <div class="marquee-desc">${esc(m.one_liner)}</div>
+        </div>
+      `).join("");
+    }
+
+    // 7. Structural Shifts Chart
+    function renderStructChart() {
+      const tc = getThemeColors();
+      const caption = document.getElementById("structCaption");
+      if (charts.struct) charts.struct.destroy();
+
+      if (state.structTab === "volume") {
+        const rows = S.season_by_year;
+        charts.struct = new Chart(document.getElementById("structChart"), {
+          type: "bar",
+          data: {
+            labels: rows.map(r => r.year),
+            datasets: [
+              { label: "Winter", data: rows.map(r => r.Winter), backgroundColor: "#2563eb", borderRadius: 2 },
+              { label: "Spring (X)", data: rows.map(r => r.Spring), backgroundColor: "#0d9488", borderRadius: 2 },
+              { label: "Summer", data: rows.map(r => r.Summer), backgroundColor: "#ff6600", borderRadius: 2 },
+              { label: "Fall", data: rows.map(r => r.Fall), backgroundColor: "#eab308", borderRadius: 2 },
+            ],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { stacked: true, ticks: { color: tc.muted }, grid: { display: false } },
+              y: { stacked: true, ticks: { color: tc.muted }, grid: { color: tc.grid } },
+            },
+          },
+        });
+        caption.innerHTML = `<strong>Cadence Expansion:</strong> From 2006–2023, YC ran 2 batches/year (peaking at 724 startups in 2021). Introducing <strong>Fall 2024</strong> and <strong>Spring 2025</strong> created a 4-batch annual cadence, lifting 2026 to an all-time annual high of <strong>854 launched companies</strong> while keeping individual cohort sizes around ~200–240.`;
+      } else if (state.structTab === "geo") {
+        const rows = S.regions_by_year.filter(r => r.year >= 2015);
+        charts.struct = new Chart(document.getElementById("structChart"), {
+          type: "line",
+          data: {
+            labels: rows.map(r => r.year),
+            datasets: [
+              { label: "United States", data: rows.map(r => r.us_pct), borderColor: "#ff6600", borderWidth: 3, tension: 0.25 },
+              { label: "Europe", data: rows.map(r => r.eu_pct), borderColor: "#2563eb", borderWidth: 2.2, tension: 0.25 },
+              { label: "Asia", data: rows.map(r => r.asia_pct), borderColor: "#0d9488", borderWidth: 2.2, tension: 0.25 },
+              { label: "Latin America", data: rows.map(r => r.latam_pct), borderColor: "#db2777", borderWidth: 2.2, tension: 0.25 },
+            ],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { ticks: { color: tc.muted }, grid: { color: tc.grid } },
+              y: { min: 0, max: 100, ticks: { color: tc.muted, callback: v => v + "%" }, grid: { color: tc.grid } },
+            },
+          },
+        });
+        caption.innerHTML = `<strong>Return to San Francisco:</strong> Remote COVID batches (2020–2022) globalized YC, pushing US share down to <strong>55.4% in 2021</strong>. Returning to in-person SF batches plus US-centric AI, robotics, and defense tailwinds drove US share back to <strong>88.5% in 2026</strong>.`;
+      } else if (state.structTab === "status") {
+        const rows = S.status_by_year;
+        charts.struct = new Chart(document.getElementById("structChart"), {
+          type: "bar",
+          data: {
+            labels: rows.map(r => r.year),
+            datasets: [
+              { label: "Active", data: rows.map(r => r.Active), backgroundColor: "#16a34a" },
+              { label: "Acquired", data: rows.map(r => r.Acquired), backgroundColor: "#2563eb" },
+              { label: "Public", data: rows.map(r => r.Public), backgroundColor: "#7c3aed" },
+              { label: "Inactive", data: rows.map(r => r.Inactive), backgroundColor: "#94a3b8" },
+            ],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { stacked: true, ticks: { color: tc.muted }, grid: { display: false } },
+              y: { stacked: true, ticks: { color: tc.muted }, grid: { color: tc.grid } },
+            },
+          },
+        });
+        caption.innerHTML = `<strong>Lifecycle Outcomes:</strong> Across 6,385 companies, <strong>${fmtNum(S.overall.statuses.Active)} (68.4%)</strong> remain Active, <strong>${fmtNum(S.overall.statuses.Acquired)} (13.6%)</strong> were Acquired, <strong>${S.overall.statuses.Public}</strong> went Public, and <strong>${fmtNum(S.overall.statuses.Inactive)} (17.6%)</strong> are Inactive. Older cohorts (2005–2016) naturally show higher acquisition and attrition rates.`;
+      } else {
+        const eras = S.eras;
+        const cats = ["AI & ML", "B2B Software & Cloud", "Consumer & EdTech", "Fintech", "Healthcare & Biotech", "Hardware & Robotics", "Defense & Aerospace", "Energy & Climate"];
+        const eraPalette = ["#94a3b8", "#2563eb", "#7c3aed", "#ff6600"];
+        charts.struct = new Chart(document.getElementById("structChart"), {
+          type: "bar",
+          data: {
+            labels: cats,
+            datasets: eras.map((e, i) => ({
+              label: `${e.range}: ${e.label} (n=${fmtNum(e.count)})`,
+              data: cats.map(c => e.cat_pcts[c]),
+              backgroundColor: eraPalette[i],
+              borderRadius: 3,
+            })),
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tc.text } } },
+            scales: {
+              x: { ticks: { color: tc.text, font: { size: 11.5 } }, grid: { display: false } },
+              y: { min: 0, max: 100, ticks: { color: tc.muted, callback: v => v + "%" }, grid: { color: tc.grid } },
+            },
+          },
+        });
+        caption.innerHTML = `<strong>Four Eras of YC:</strong> <em>2005–2013</em> was defined by Consumer &amp; Web 2.0 (50.6%); <em>2014–2019</em> scaled B2B SaaS, Bio (18.2%) &amp; first-wave Hardware (15.1%); <em>2020–2022</em> saw the Fintech (26.2%) &amp; Crypto boom; <em>2023–2026</em> is the AI-Native (82.2%) &amp; Hard Tech Renaissance.`;
+      }
+    }
+
+    // 8. Interactive Startup Explorer
+    let filteredCompanies = [];
+
+    function initExplorer() {
+      const bSel = document.getElementById("expBatch");
+      bSel.innerHTML = `<option value="">All 48 Batches (6,385)</option>` +
+        [...S.batches].reverse().map(b => `<option value="${b.batch}">${b.batch} (${b.code}, ${b.count})</option>`).join("");
+      bSel.value = "Fall 2026";
+
+      const cSel = document.getElementById("expCat");
+      cSel.innerHTML = `<option value="">All Categories (Multi-Label)</option>` +
+        S.meta.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const pSel = document.getElementById("expPrimary");
+      pSel.innerHTML = `<option value="">All Primary Sectors</option>` +
+        S.meta.primary_sectors.map(p => `<option value="${p}">${p}</option>`).join("");
+
+      ["expSearch", "expBatch", "expCat", "expPrimary", "expStatus", "expTopOnly", "expHiringOnly"].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === "expSearch" ? "input" : "change", () => {
+          state.expPage = 1;
+          runExplorerFilter();
+        });
+      });
+
+      document.getElementById("expReset").addEventListener("click", () => {
+        document.getElementById("expSearch").value = "";
+        document.getElementById("expBatch").value = "";
+        document.getElementById("expCat").value = "";
+        document.getElementById("expPrimary").value = "";
+        document.getElementById("expStatus").value = "";
+        document.getElementById("expTopOnly").checked = false;
+        document.getElementById("expHiringOnly").checked = false;
+        state.expPage = 1;
+        runExplorerFilter();
+      });
+
+      document.getElementById("expPrev").addEventListener("click", () => {
+        if (state.expPage > 1) { state.expPage--; renderExplorerTable(); }
+      });
+      document.getElementById("expNext").addEventListener("click", () => {
+        const maxP = Math.max(1, Math.ceil(filteredCompanies.length / state.expPerPage));
+        if (state.expPage < maxP) { state.expPage++; renderExplorerTable(); }
+      });
+
+      document.getElementById("expExport").addEventListener("click", exportFilteredCSV);
+      runExplorerFilter();
+    }
+
+    function runExplorerFilter() {
+      const q = document.getElementById("expSearch").value.trim().toLowerCase();
+      const batch = document.getElementById("expBatch").value;
+      const cat = document.getElementById("expCat").value;
+      const prim = document.getElementById("expPrimary").value;
+      const status = document.getElementById("expStatus").value;
+      const topOnly = document.getElementById("expTopOnly").checked;
+      const hiringOnly = document.getElementById("expHiringOnly").checked;
+
+      filteredCompanies = COMPANIES.filter(c => {
+        if (batch && c.b !== batch) return false;
+        if (cat && !c.cats.includes(cat)) return false;
+        if (prim && c.p !== prim) return false;
+        if (status === "EXITS") {
+          if (c.st !== "Public" && c.st !== "Acquired") return false;
+        } else if (status && c.st !== status) {
+          return false;
+        }
+        if (topOnly && !c.t) return false;
+        if (hiringOnly && !c.h) return false;
+        if (q) {
+          const hay = (c.n + " " + c.o + " " + c.loc + " " + c.si).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      renderExplorerTable();
+    }
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function renderExplorerTable() {
+      const total = filteredCompanies.length;
+      const maxP = Math.max(1, Math.ceil(total / state.expPerPage));
+      if (state.expPage > maxP) state.expPage = maxP;
+      const start = (state.expPage - 1) * state.expPerPage;
+      const slice = filteredCompanies.slice(start, start + state.expPerPage);
+
+      document.getElementById("expCount").innerHTML = `Showing <strong>${fmtNum(total)}</strong> matching startups`;
+      document.getElementById("expPageInfo").textContent = total === 0
+        ? "No matching companies"
+        : `Page ${state.expPage} of ${fmtNum(maxP)} (${fmtNum(start + 1)}–${fmtNum(Math.min(start + state.expPerPage, total))} of ${fmtNum(total)})`;
+      document.getElementById("expPrev").disabled = state.expPage <= 1;
+      document.getElementById("expNext").disabled = state.expPage >= maxP;
+
+      document.getElementById("expBody").innerHTML = slice.map(c => `
+        <tr>
+          <td>
+            <a href="${esc(c.u)}" target="_blank" rel="noopener" style="font-weight:700;">${esc(c.n)}</a>
+            ${c.t ? `<span class="badge badge-primary" title="YC Top Company">★ Top</span>` : ""}
+            ${c.h ? `<span class="badge" style="color:var(--good)">Hiring</span>` : ""}
+          </td>
+          <td style="font-family:var(--font-mono);font-weight:600;">${esc(c.c)}</td>
+          <td><span class="badge" style="border-left:3px solid ${COLORS[c.p] || "#888"};color:var(--text);">${esc(c.p)}</span></td>
+          <td>
+            <div style="margin-bottom:4px;">${esc(c.o) || '<span style="color:var(--text-faint)">No one-liner listed</span>'}</div>
+            <div>${c.cats.map(cat => `<span class="badge">${esc(cat)}</span>`).join("")}</div>
+          </td>
+          <td style="color:var(--text-muted);font-size:12px;">${esc(c.loc) || "—"}</td>
+          <td><span class="badge badge-status-${esc(c.st)}">${esc(c.st)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function exportFilteredCSV() {
+      const headers = ["Name", "Batch", "Batch Code", "Year", "Primary Sector", "Categories", "YC Industry", "YC Subindustry", "One-Liner", "Location", "Status", "YC URL", "Website"];
+      const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.join(",")];
+      filteredCompanies.forEach(c => {
+        lines.push([
+          c.n, c.b, c.c, c.y, c.p, c.cats.join("; "), c.i, c.si, c.o, c.loc, c.st, c.u, c.w
+        ].map(csvCell).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `yc_startups_filtered_${filteredCompanies.length}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Wire segmented controls
+    function wireSeg(id, key, cb) {
+      const el = document.getElementById(id);
+      el.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          el.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = key === "minYear" ? Number(btn.dataset.val) : btn.dataset.val;
+          cb();
+        });
+      });
+    }
+
+    function renderAllCharts() {
+      renderMainTrendChart();
+      renderCompare();
+      renderF26AndThemes();
+      renderHeatmap();
+      renderExitsSection();
+      renderStructChart();
+    }
+
+    // Init
+    renderKPIs();
+    renderCatPills();
+    initBatchSelectors();
+    initMarqueeControls();
+    initExplorer();
+    renderAllCharts();
+
+    wireSeg("granularityCtrl", "granularity", renderMainTrendChart);
+    wireSeg("lensCtrl", "lens", () => { renderCatPills(); renderMainTrendChart(); });
+    wireSeg("metricCtrl", "metric", renderMainTrendChart);
+    wireSeg("windowCtrl", "minYear", renderMainTrendChart);
+    wireSeg("matrixCtrl", "matrixMode", renderHeatmap);
+    wireSeg("exitVintageCtrl", "exitVintage", renderExitsCatChart);
+    wireSeg("exitMetricCtrl", "exitMetric", renderExitsCatChart);
+    wireSeg("marqueeTypeCtrl", "marqueeType", renderMarqueeExits);
+    wireSeg("structCtrl", "structTab", renderStructChart);
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedCats = new Set(PRESETS[btn.dataset.preset]);
+        renderCatPills();
+        renderMainTrendChart();
+      });
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeToggle").textContent = next === "dark" ? "☀ Light Mode" : "☾ Dark Mode";
+      renderAllCharts();
+    });
+  </script>
+</body>
+</html>
