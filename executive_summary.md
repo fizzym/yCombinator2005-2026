@@ -55,6 +55,16 @@
 | Crypto & Web3 | 16/120 | 13.3% | 5/37 | **13.5%** | 1 | 0 |
 | Defense & Aerospace | 7/192 | 3.6% | 6/48 | **12.5%** | 1 | 1 |
 
+### Time to Exit (n = 237 Verified Dated Exits, incl. 100% of 22 Public & 37 Top Acquired)
+
+| Exit Tier | Dated Sample | Median | Mean | IQR (25th–75th) | Range |
+|---|---:|---:|---:|---:|---:|
+| Public IPO / Listing | 22 | **8.6 yrs** | 8.2 yrs | 7.1–9.7 yrs | 1.3–12.1 yrs |
+| Top-Company Acquisition | 37 | **7.2 yrs** | 6.9 yrs | 5.0–8.8 yrs | 1.2–12.2 yrs |
+| Standard Acquisition | 178 | **2.8 yrs** | 3.3 yrs | 1.8–4.3 yrs | 0.1–9.8 yrs |
+| All Acquisitions | 215 | **3.0 yrs** | 3.9 yrs | 1.9–5.8 yrs | 0.1–12.2 yrs |
+| **All Verified Dated Exits** | **237** | **3.3 yrs** | **4.3 yrs** | **2.0–6.6 yrs** | **0.1–12.2 yrs** |
+
 ## Major Macro Findings
 
 1. **AI Saturation (20.6% in 2015 → 90.0% in Fall 2026):** Pure non-AI B2B software dropped to 1.7% (4 startups) in Fall 2026, while AI now overlaps with 91.6% of Healthcare/Biotech, 90.5% of B2B Software, 89.7% of Cybersecurity, and 68.5% of Hardware/Robotics (2025–2026).

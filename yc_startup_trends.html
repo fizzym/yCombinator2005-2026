@@ -628,6 +628,37 @@
       line-height: 1.4;
     }
 
+    .tte-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .tte-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 9px;
+      padding: 10px 13px;
+    }
+    .tte-pill .k {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-faint);
+    }
+    .tte-pill .v {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin: 2px 0;
+    }
+    .tte-pill .s {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     /* Callout boxes */
     .callout {
       background: var(--surface-2);
@@ -963,6 +994,25 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0 0 3px;font-size:16.5px;">Time to Exit: How Long Do YC Startups Take to Exit?</h3>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Measured in years from YC Batch Demo Day to exit announcement/listing across <strong>237 verified dated exits</strong> (26.6% of all 892 exits, including <strong>100% of all 22 Public IPOs &amp; 37 Top Acquisitions</strong>).</p>
+          </div>
+          <div class="seg-group" id="tteViewCtrl">
+            <button class="seg-btn active" data-val="dist">Distribution by Exit Tier</button>
+            <button class="seg-btn" data-val="cat">Median by Category</button>
+            <button class="seg-btn" data-val="scatter">Marquee Timeline (59)</button>
+          </div>
+        </div>
+        <div class="tte-pills" id="tteSummaryPills"></div>
+        <div class="chart-box-sm" style="height:350px;">
+          <canvas id="tteChart"></canvas>
+        </div>
+        <div class="callout" id="tteCaption"></div>
+      </div>
+
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
@@ -1158,6 +1208,7 @@
       matrixMode: "recent",
       exitVintage: "mature",
       exitMetric: "rate",
+      tteView: "dist",
       marqueeType: "all",
       marqueeCat: "",
       structTab: "volume",
@@ -1690,7 +1741,153 @@
       });
 
       renderExitsCatChart();
+      renderTimeToExit();
       renderMarqueeExits();
+    }
+
+    function renderTimeToExit() {
+      const tc = getThemeColors();
+      const tte = S.exits.time_to_exit;
+      if (!tte) return;
+
+      const tPub = tte.by_tier["Public IPO / Listing"];
+      const tTop = tte.by_tier["Top-Company Acquisition"];
+      const tStd = tte.by_tier["Standard Acquisition"];
+      const tAll = tte.overall;
+
+      document.getElementById("tteSummaryPills").innerHTML = [
+        { k: `Public IPO / Listing (n=${tPub.n})`, v: `${tPub.median} yrs`, s: `Median • Mean ${tPub.mean}y • IQR ${tPub.p25}–${tPub.p75}y`, color: "#7c3aed" },
+        { k: `Top-Company Acq. (n=${tTop.n})`, v: `${tTop.median} yrs`, s: `Median • Mean ${tTop.mean}y • IQR ${tTop.p25}–${tTop.p75}y`, color: "#ff6600" },
+        { k: `Standard Acquisition (n=${tStd.n})`, v: `${tStd.median} yrs`, s: `Median • Mean ${tStd.mean}y • IQR ${tStd.p25}–${tStd.p75}y`, color: "#2563eb" },
+        { k: `All Dated Exits (n=${tAll.n})`, v: `${tAll.median} yrs`, s: `Median • Mean ${tAll.mean}y • Range ${tAll.min}–${tAll.max}y`, color: "#0d9488" },
+      ].map(p => `
+        <div class="tte-pill" style="border-left-color:${p.color};">
+          <div class="k">${p.k}</div>
+          <div class="v">${p.v}</div>
+          <div class="s">${p.s}</div>
+        </div>
+      `).join("");
+
+      const cap = document.getElementById("tteCaption");
+      if (charts.tte) charts.tte.destroy();
+
+      if (state.tteView === "dist") {
+        const hist = tte.histogram;
+        charts.tte = new Chart(document.getElementById("tteChart"), {
+          type: "bar",
+          data: {
+            labels: hist.map(h => h.bucket),
+            datasets: [
+              { label: "Standard Acquisitions (n=178)", data: hist.map(h => h.std_acq), backgroundColor: "#3b82f6cc", borderRadius: 3 },
+              { label: "Top-Company Acquisitions (n=37)", data: hist.map(h => h.top_acq), backgroundColor: "#ff6600dd", borderRadius: 3 },
+              { label: "Public IPO / Listing (n=22)", data: hist.map(h => h.public), backgroundColor: "#7c3aedee", borderRadius: 3 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "top", labels: { color: tc.text, boxWidth: 11, font: { size: 11.5 } } },
+              tooltip: {
+                callbacks: {
+                  afterBody: (items) => {
+                    const h = hist[items[0].dataIndex];
+                    return `Total in bucket: ${h.total} exits (${(h.total / tte.sample_size * 100).toFixed(1)}% of dated sample)`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: { stacked: true, title: { display: true, text: "Years from YC Batch to Exit", color: tc.muted, font: { size: 11.5 } }, ticks: { color: tc.text }, grid: { display: false } },
+              y: { stacked: true, title: { display: true, text: "Number of Exits", color: tc.muted, font: { size: 11.5 } }, ticks: { color: tc.muted }, grid: { color: tc.grid } },
+            },
+          },
+        });
+        cap.innerHTML = `<strong>The Scale-vs-Speed Pattern:</strong> Standard acquisitions peak sharply in years <strong>0–4</strong> (median <strong>${tStd.median} yrs</strong>), while breakout outcomes require patience—<strong>Top-Company Acquisitions</strong> take a median of <strong>${tTop.median} yrs</strong> and <strong>Public IPOs/Listings</strong> take <strong>${tPub.median} yrs</strong>. Sources: SEC/press releases (59), YC news archive (103), YC profiles (55), Tech-Giants-Acquisitions dataset (20).`;
+      } else if (state.tteView === "cat") {
+        const rows = [...tte.by_category].sort((a, b) => (b.median || 0) - (a.median || 0));
+        charts.tte = new Chart(document.getElementById("tteChart"), {
+          type: "bar",
+          data: {
+            labels: rows.map(r => `${r.category} (n=${r.n})`),
+            datasets: [
+              {
+                label: "Median Years to Exit",
+                data: rows.map(r => r.median),
+                backgroundColor: rows.map(r => (COLORS[r.category] || "#2563eb") + "dd"),
+                borderRadius: 5,
+              },
+              {
+                label: "Mean Years to Exit",
+                data: rows.map(r => r.mean),
+                backgroundColor: rows.map(r => (COLORS[r.category] || "#2563eb") + "44"),
+                borderColor: rows.map(r => COLORS[r.category] || "#2563eb"),
+                borderWidth: 1.5,
+                borderRadius: 5,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "top", labels: { color: tc.text, boxWidth: 11 } },
+              tooltip: {
+                callbacks: {
+                  afterLabel: (ctx) => {
+                    const r = rows[ctx.dataIndex];
+                    return ` IQR (25th–75th pct): ${r.p25}–${r.p75} yrs • Range: ${r.min}–${r.max} yrs`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: { min: 0, title: { display: true, text: "Years from YC Batch to Exit", color: tc.muted }, ticks: { color: tc.muted, callback: v => v + "y" }, grid: { color: tc.grid } },
+              y: { ticks: { color: tc.text, font: { size: 11.5 } }, grid: { display: false } },
+            },
+          },
+        });
+        cap.innerHTML = `<strong>Sector Pace:</strong> <strong>Hardware &amp; Robotics</strong> (median <strong>5.7 yrs</strong>, n=15) and <strong>Fintech</strong> (<strong>4.9 yrs</strong>, n=39) take longest to exit, reflecting heavier R&amp;D and regulatory timelines; <strong>AI &amp; ML</strong> (<strong>2.8 yrs</strong>, n=50) and <strong>B2B Software</strong> (<strong>3.1 yrs</strong>, n=155) exit fastest. <em>Note:</em> Small dated samples in Defense (n=1), Energy (n=5), and Crypto (n=5) should be interpreted cautiously.`;
+      } else {
+        const md = tte.marquee_dated;
+        const pubPts = md.filter(d => d.tier === "Public IPO / Listing").map(d => ({ x: d.batch_year, y: d.years_to_exit, meta: d }));
+        const acqPts = md.filter(d => d.tier === "Top-Company Acquisition").map(d => ({ x: d.batch_year, y: d.years_to_exit, meta: d }));
+        charts.tte = new Chart(document.getElementById("tteChart"), {
+          type: "scatter",
+          data: {
+            datasets: [
+              { label: "Public IPO / Listing (22)", data: pubPts, backgroundColor: "#7c3aed", borderColor: "#ffffff", borderWidth: 1.2, pointRadius: 7, pointHoverRadius: 9 },
+              { label: "Top-Company Acquisition (37)", data: acqPts, backgroundColor: "#ff6600", borderColor: "#ffffff", borderWidth: 1.2, pointRadius: 6.5, pointHoverRadius: 9 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "top", labels: { color: tc.text, boxWidth: 11 } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const m = ctx.raw.meta;
+                    return ` ${m.name} (${m.code}) → ${m.exit_ym}: ${m.years_to_exit} yrs`;
+                  },
+                  afterLabel: (ctx) => {
+                    const m = ctx.raw.meta;
+                    return ` ${m.note} • ${m.primary}`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: { min: 2004.5, max: 2021, title: { display: true, text: "YC Batch Year", color: tc.muted }, ticks: { color: tc.muted, stepSize: 1, callback: v => Number.isInteger(v) ? String(v) : "" }, grid: { color: tc.grid } },
+              y: { min: 0, max: 14, title: { display: true, text: "Years to Exit", color: tc.muted }, ticks: { color: tc.muted, callback: v => v + "y" }, grid: { color: tc.grid } },
+            },
+          },
+        });
+        cap.innerHTML = `<strong>59 Marquee YC Exits Plotted:</strong> Hover any dot to inspect exact timeline &amp; deal details. Notable outliers include rapid exits like <strong>Reddit</strong> (S05 → 1.2 yrs to Condé Nast), <strong>Pardes Biosciences</strong> (S20 → 1.3 yrs SPAC), and <strong>Cruise</strong> (W14 → 2.0 yrs to GM), versus long compounding IPOs like <strong>Airbnb</strong> (11.8 yrs), <strong>Instacart</strong> (11.1 yrs), <strong>EquipmentShare</strong> (10.8 yrs), and <strong>Dropbox</strong> (10.6 yrs).`;
+      }
     }
 
     function renderExitsCatChart() {
@@ -1782,7 +1979,8 @@
             <a href="${esc(m.url)}" target="_blank" rel="noopener" style="font-weight:750;font-size:13.5px;">${esc(m.name)}</a>
             <span class="badge badge-status-${esc(m.status)}" style="margin:0;">${m.status === "Public" ? "IPO / Public" : "★ Acquired"}</span>
           </div>
-          <div style="font-size:11.5px;color:var(--text-faint);font-family:var(--font-mono);">${esc(m.batch)} • ${esc(m.primary)}</div>
+          <div style="font-size:11.5px;color:var(--text-faint);font-family:var(--font-mono);">${esc(m.batch)} ${m.exit_ym ? `→ ${esc(m.exit_ym)} (<strong>${m.years_to_exit}y</strong>)` : ""}</div>
+          <div style="font-size:11.5px;color:var(--accent);font-weight:600;">${esc(m.exit_note || m.primary)}</div>
           <div class="marquee-desc">${esc(m.one_liner)}</div>
         </div>
       `).join("");
@@ -2061,6 +2259,7 @@
     wireSeg("matrixCtrl", "matrixMode", renderHeatmap);
     wireSeg("exitVintageCtrl", "exitVintage", renderExitsCatChart);
     wireSeg("exitMetricCtrl", "exitMetric", renderExitsCatChart);
+    wireSeg("tteViewCtrl", "tteView", renderTimeToExit);
     wireSeg("marqueeTypeCtrl", "marqueeType", renderMarqueeExits);
     wireSeg("structCtrl", "structTab", renderStructChart);
 
